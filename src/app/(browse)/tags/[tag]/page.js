@@ -1,27 +1,19 @@
 import RecipeCard from "@/components/RecipeCard";
-import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
-import { getRecipeByMealType } from "@/services/recipeService";
+import { getRecipeByTag } from "@/services/recipeService";
 import { Col, Row } from "react-bootstrap";
 import { notFound } from "next/navigation";
 
-const MealType = async ({ params }) => {
+const TagsPage = async ({ params }) => {
 	const paramsResponse = await params;
-	const type = decodeURIComponent(paramsResponse.type);
-	const data = await getRecipeByMealType(type);
-	if (!data) {
-		notFound();
-	}
-
+	const tag = decodeURIComponent(paramsResponse.tag);
+	const data = await getRecipeByTag(tag);
+	if (!data) notFound();
 	return (
-		<BrowseLayout active={`/meal-type/${type}`}>
+		<>
 			<PageHeader
-				eyebrow="Meal type"
-				title={
-					<>
-						<span className="text-capitalize">{type}</span> recipes
-					</>
-				}
+				eyebrow="Tag"
+				title={`Recipes tagged "${tag}"`}
 				subtitle={`${data.total} ${data.total === 1 ? "recipe" : "recipes"}`}
 			/>
 
@@ -34,8 +26,8 @@ const MealType = async ({ params }) => {
 					);
 				})}
 			</Row>
-		</BrowseLayout>
+		</>
 	);
 };
 
-export default MealType;
+export default TagsPage;

@@ -1,5 +1,4 @@
 import RecipeCard from "@/components/RecipeCard";
-import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
 import { getAllRecipes } from "@/services/recipeService";
 import { Col, Row } from "react-bootstrap";
@@ -16,7 +15,7 @@ const CuisinePage = async ({ params }) => {
 		notFound();
 	}
 	return (
-		<BrowseLayout active={`/cuisine/${cuisine}`}>
+		<>
 			<PageHeader
 				eyebrow="Cuisine"
 				title={`Recipes from cuisine "${cuisine}"`}
@@ -32,7 +31,7 @@ const CuisinePage = async ({ params }) => {
 					);
 				})}
 			</Row>
-		</BrowseLayout>
+		</>
 	);
 };
 

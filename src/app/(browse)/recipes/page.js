@@ -2,7 +2,6 @@ import { getRecipes } from "@/services/recipeService";
 import RecipeCard from "@/components/RecipeCard";
 import { Col, Row } from "react-bootstrap";
 import RecipesPagination from "@/components/RecipesPagination";
-import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
 import { notFound } from "next/navigation";
 
@@ -20,7 +19,7 @@ const Recipes = async ({ searchParams }) => {
 	}
 
 	return (
-		<BrowseLayout active="/recipes">
+		<>
 			<PageHeader
 				eyebrow="Browse"
 				title="All Recipes"
@@ -37,7 +36,7 @@ const Recipes = async ({ searchParams }) => {
 				})}
 			</Row>
 			<RecipesPagination currentPage={pageNumber} totalPages={totalPages} />
-		</BrowseLayout>
+		</>
 	);
 };
 

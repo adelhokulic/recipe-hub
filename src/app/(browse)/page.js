@@ -1,6 +1,5 @@
 import { getRecipes } from "@/services/recipeService";
 import RecipeCard from "@/components/RecipeCard";
-import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
 import { Col, Row } from "react-bootstrap";
 
@@ -8,7 +7,7 @@ const Home = async () => {
 	const data = await getRecipes();
 	const recipes = data.recipes;
 	return (
-		<BrowseLayout active="/">
+		<>
 			<PageHeader
 				eyebrow="Featured"
 				title="Popular Recipes"
@@ -24,7 +23,7 @@ const Home = async () => {
 					);
 				})}
 			</Row>
-		</BrowseLayout>
+		</>
 	);
 };
 

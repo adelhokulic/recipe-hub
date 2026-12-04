@@ -2,7 +2,7 @@
 
 A recipe browsing website built with **Next.js (App Router)** and **React Bootstrap**, powered by the [DummyJSON Recipes API](https://dummyjson.com/docs/recipes).
 
-Every page is a React **Server Component** that fetches its own data on the server. Interactivity is limited to two small Client Components, so the browser downloads very little JavaScript and never calls the external API directly.
+Every page is a React **Server Component** that fetches its own data on the server. Interactivity is limited to three small Client Components, so the browser downloads very little JavaScript and never calls the external API directly.
 
 **Live demo:** [recipe-hub-rho-three.vercel.app](https://recipe-hub-rho-three.vercel.app) &nbsp;·&nbsp; **Repository:** [github.com/adelhokulic/recipe-hub](https://github.com/adelhokulic/recipe-hub)
 
@@ -17,7 +17,8 @@ Every page is a React **Server Component** that fetches its own data on the serv
 - **Show/hide ingredients** toggle (Client Component)
 - **Calorie calculator**: choose a number of servings and see the total calories update (Client Component)
 - **Top cuisines**, calculated from the full recipe list and sorted by number of recipes, shown with counts in the sidebar and in the footer
-- **Friendly "not found" states** for invalid recipe IDs, unknown tags, cuisines, meal types and out-of-range pages
+- **Real 404 pages** for invalid recipe IDs, unknown tags, cuisines, meal types and out-of-range pages, plus an error page with a *Try again* button when the API is down
+- **Page titles and descriptions per recipe**, for example *Classic Margherita Pizza | RecipeHub*
 - **Responsive, app-like layout**: the sidebar turns into a scrollable chip row on mobile, cards go from one to three columns, and the recipe image stays in view while you scroll the steps on desktop
 
 ## Design
@@ -52,14 +53,28 @@ Motion is done in pure CSS: cards fade in one after another, lift on hover and s
 
 ### Server Components first
 
-All pages are `async` Server Components that `await` their data directly. There are no `useEffect` fetches and no loading spinners on first render. Only two components are marked `"use client"`, because they need state:
+All pages are `async` Server Components that `await` their data directly. There are no `useEffect` fetches and no loading spinners on first render. Only three components are marked `"use client"`, because they need state or browser-only hooks:
 
 - `ToggleIngredients`: receives the server-rendered ingredient list as `children` and only decides whether to show it.
 - `CalorieCalculator`: stores the chosen number of servings in state. The total is a derived value (`servings × caloriesPerServing`), not a second piece of state.
+- `BrowseSidebar`: reads the current URL with `usePathname()` to highlight the active link. Its data comes from the server through props.
 
 ### Separate data layer
 
 All API calls live in [`src/services/recipeService.js`](src/services/recipeService.js). The base URL comes from a server-only environment variable (no `NEXT_PUBLIC_` prefix), so it never reaches the browser bundle. Responses are cached with `next: { revalidate: 3600 }`, so most requests are served from the cache instead of the API.
+
+### Shared layout with a route group
+
+The home page and all list pages share the same sidebar + content grid. Instead of wrapping each page by hand, they live in a `(browse)` route group with its own `layout.js`. The parentheses keep the folder name out of the URL, so `(browse)/recipes/page.js` still serves `/recipes`, while `recipes/[id]` sits outside the group and gets a full-width layout without the sidebar.
+
+### Errors and 404s
+
+- Every service function checks `response.ok` and throws on failure. `app/error.js` catches the error and shows a friendly page with a *Try again* button.
+- Missing resources call `notFound()`, which renders the nearest `not-found.js` and returns a real **HTTP 404** status, so search engines don't index empty pages.
+
+### Metadata
+
+The recipe page exports `generateMetadata`, which sets the recipe name as the title and builds a short description from its difficulty, cuisine and total time. The root layout adds `| RecipeHub` through a title template. Next.js deduplicates the fetch, so the recipe is requested only once for both the metadata and the page.
 
 ### Route parameter validation
 
@@ -75,27 +90,29 @@ The API has no cuisine endpoint. Using the tag endpoint instead gave wrong resul
 
 `getTopCuisines()` counts recipes per cuisine with `reduce`, sorts the names by that count and returns the most popular ones. The sidebar and the footer both use it, and because the request is cached they don't call the API on every page view.
 
-The sidebar is a Server Component too. Each page tells it which link is active through an `active` prop (for example `/cuisine/Italian`), so highlighting the current section needs no client-side JavaScript.
+The `(browse)` layout fetches the top cuisines on the server and passes them to the sidebar as a prop. The sidebar itself is a small Client Component: it calls `usePathname()`, decodes it (so `side%20dish` matches *Side Dish*) and compares it with each link, ignoring letter case.
 
 ## Project Structure
 
 ```
 src/
 ├── app/
-│   ├── layout.js                 # Shared layout: Navbar, <main>, Footer
-│   ├── page.js                   # /
+│   ├── layout.js                 # Root layout: Navbar, <main>, Footer, title template
+│   ├── error.js                  # Error page with "Try again" ("use client")
 │   ├── globals.css               # Theme variables, custom classes and animations
-│   ├── recipes/
-│   │   ├── page.js               # /recipes (pagination)
-│   │   └── [id]/page.js          # /recipes/[id]
-│   ├── tags/[tag]/page.js
-│   ├── cuisine/[name]/page.js
-│   └── meal-type/[type]/page.js
+│   ├── (browse)/                 # Route group: pages with the sidebar
+│   │   ├── layout.js             # Fetches top cuisines, renders sidebar + content
+│   │   ├── page.js               # /
+│   │   ├── recipes/page.js       # /recipes (pagination)
+│   │   ├── tags/[tag]/page.js
+│   │   ├── cuisine/[name]/page.js
+│   │   └── meal-type/[type]/page.js
+│   └── recipes/[id]/page.js      # /recipes/[id] with generateMetadata
+│   (each dynamic route also has its own not-found.js)
 ├── components/
 │   ├── Navbar.js
 │   ├── Footer.js                 # Server Component that fetches its own data
-│   ├── BrowseLayout.js           # Sidebar + content grid for list pages
-│   ├── BrowseSidebar.js          # Meal types, top cuisines and tags, with the active link
+│   ├── BrowseSidebar.js          # "use client", active link via usePathname
 │   ├── PageHeader.js
 │   ├── RecipeCard.js
 │   ├── RecipesPagination.js
@@ -146,14 +163,15 @@ The app is deployed on **Vercel**. The only configuration needed is the `RECIPE_
 - **File-based routing** with nested and dynamic segments, and reading `params` and `searchParams`, which are Promises in Next.js 16
 - **Caching** fetch requests with `revalidate`
 - **Validating route parameters** before using them in API calls
+- Sharing a layout between some routes with a **route group**, and moving data fetching up into the layout when a component has to become a Client Component
+- Handling failures with `response.ok`, `error.js`, `notFound()` and `not-found.js`, and checking the real **HTTP status** in a production build
+- Page-specific SEO with **`generateMetadata`**
 - Using **React Bootstrap in Server Components**. Compound components like `Card.Body` arrive as `undefined` there, so they must be imported by name (`CardBody`, `ListGroupItem`, `NavbarToggle`).
 - **Checking API data** instead of assuming it is correct, which is how the tag/cuisine mismatch was found
 
 ## Possible Improvements
 
-- Return a real HTTP 404 status for missing resources with Next.js `notFound()` and a `not-found.js` page
-- Add `loading.js` and `error.js` route files for streaming and error boundaries
-- Add page-specific metadata with `generateMetadata` (for example, the recipe name as the page title)
+- Add `loading.js` files with skeleton cards for streaming
 - Add search by recipe name
 - Migrate to TypeScript and add tests
 

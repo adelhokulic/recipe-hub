@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { getTopCuisines } from "@/services/recipeService";
+import { usePathname } from "next/navigation";
 
 const mealTypes = [
 	"Breakfast",
@@ -23,9 +25,9 @@ const popularTags = [
 	"Quick",
 ];
 
-const BrowseSidebar = async ({ active = "" }) => {
-	const topCuisines = await getTopCuisines(6);
-	const current = active.toLowerCase();
+const BrowseSidebar = ({ cuisines }) => {
+	const pathName = usePathname();
+	const current = decodeURIComponent(pathName).toLowerCase();
 
 	const linkClass = (href) => {
 		return `sidebar-link ${href.toLowerCase() === current ? "active" : ""}`;
@@ -73,10 +75,14 @@ const BrowseSidebar = async ({ active = "" }) => {
 
 					<div>
 						<h2 className="sidebar-title">Top cuisines</h2>
-						{topCuisines.map((cuisine) => {
+						{cuisines.map((cuisine) => {
 							const href = `/cuisine/${cuisine.name}`;
 							return (
-								<Link key={cuisine.name} href={href} className={linkClass(href)}>
+								<Link
+									key={cuisine.name}
+									href={href}
+									className={linkClass(href)}
+								>
 									{cuisine.name}
 									<span className="badge rounded-pill text-bg-light fw-medium">
 										{cuisine.count}
