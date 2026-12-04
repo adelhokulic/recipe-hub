@@ -1,10 +1,10 @@
 import { getRecipes } from "@/services/recipeService";
 import RecipeCard from "@/components/RecipeCard";
 import { Col, Row } from "react-bootstrap";
-import NotFound from "@/components/NotFound";
 import RecipesPagination from "@/components/RecipesPagination";
 import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
+import { notFound } from "next/navigation";
 
 const Recipes = async ({ searchParams }) => {
 	const query = await searchParams;
@@ -15,13 +15,10 @@ const Recipes = async ({ searchParams }) => {
 	const recipes = data.recipes;
 
 	const totalPages = Math.ceil(data.total / pageLimiter);
-	if (pageNumber > totalPages)
-		return (
-			<NotFound
-				title="Page not found"
-				message="The page you are looking for does not exist or has been removed"
-			/>
-		);
+	if (pageNumber > totalPages) {
+		notFound();
+	}
+
 	return (
 		<BrowseLayout active="/recipes">
 			<PageHeader

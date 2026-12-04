@@ -1,21 +1,15 @@
-import NotFound from "@/components/NotFound";
 import RecipeCard from "@/components/RecipeCard";
 import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
 import { getRecipeByTag } from "@/services/recipeService";
 import { Col, Row } from "react-bootstrap";
+import { notFound } from "next/navigation";
 
 const TagsPage = async ({ params }) => {
 	const paramsResponse = await params;
 	const tag = decodeURIComponent(paramsResponse.tag);
 	const data = await getRecipeByTag(tag);
-	if (!data)
-		return (
-			<NotFound
-				title={`No recipes found for tag ${tag}`}
-				message="The recipes for tag you are looking for do not exist or have been removed"
-			/>
-		);
+	if (!data) notFound();
 	return (
 		<BrowseLayout active={`/tags/${tag}`}>
 			<PageHeader

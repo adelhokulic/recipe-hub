@@ -1,9 +1,9 @@
-import NotFound from "@/components/NotFound";
 import RecipeCard from "@/components/RecipeCard";
 import BrowseLayout from "@/components/BrowseLayout";
 import PageHeader from "@/components/PageHeader";
 import { getAllRecipes } from "@/services/recipeService";
 import { Col, Row } from "react-bootstrap";
+import { notFound } from "next/navigation";
 
 const CuisinePage = async ({ params }) => {
 	const paramsResponse = await params;
@@ -12,13 +12,9 @@ const CuisinePage = async ({ params }) => {
 	const filtered = data.recipes.filter(
 		(recipe) => recipe.cuisine.toLowerCase() === cuisine.toLowerCase(),
 	);
-	if (filtered.length === 0)
-		return (
-			<NotFound
-				title={`No recipes found for cuisine ${cuisine}`}
-				message="The recipes for cuisine you are looking for do not exist or have been removed"
-			/>
-		);
+	if (filtered.length === 0) {
+		notFound();
+	}
 	return (
 		<BrowseLayout active={`/cuisine/${cuisine}`}>
 			<PageHeader

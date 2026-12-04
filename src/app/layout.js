@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { Container } from "react-bootstrap";
 
 export const metadata = {
-	title: "RecipeHub",
+	title: { default: "RecipeHub", template: "%s | RecipeHub" },
 	description: "Find your perfect recipe",
 };
 

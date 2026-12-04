@@ -1,7 +1,5 @@
 import { getRecipeById } from "@/services/recipeService";
 import Link from "next/link";
-import NotFound from "@/components/NotFound";
-
 import {
 	Card,
 	CardHeader,
@@ -13,6 +11,22 @@ import {
 import Image from "next/image";
 import ToggleIngredients from "@/components/ToggleIngredients";
 import CalorieCalculator from "@/components/CalorieCalculator";
+import { notFound } from "next/navigation";
+
+export const generateMetadata = async ({ params }) => {
+	const paramsResponse = await params;
+	const data = Number(paramsResponse.id)
+		? await getRecipeById(paramsResponse.id)
+		: null;
+
+	if (!data) {
+		return { title: "Recipe not found" };
+	}
+	return {
+		title: data.name,
+		description: `${data.name} - ${data.difficulty.toLowerCase()} ${data.cuisine} recipe ready in ${data.cookTimeMinutes + data.prepTimeMinutes} minutes`,
+	};
+};
 
 const RecipesId = async ({ params }) => {
 	const paramsResponse = await params;
@@ -21,7 +35,7 @@ const RecipesId = async ({ params }) => {
 		? await getRecipeById(paramsResponse.id)
 		: null;
 	if (!data) {
-		return <NotFound />;
+		notFound();
 	}
 
 	return (
@@ -93,7 +107,9 @@ const RecipesId = async ({ params }) => {
 							</Col>
 							<Col>
 								<div className="stat-tile">
-									<div className="stat-value">{data.caloriesPerServing} kcal</div>
+									<div className="stat-value">
+										{data.caloriesPerServing} kcal
+									</div>
 									<div className="stat-label">Per serving</div>
 								</div>
 							</Col>

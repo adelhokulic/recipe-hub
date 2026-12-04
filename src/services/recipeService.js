@@ -7,6 +7,9 @@ export const getAllCuisine = async () => {
 			},
 		},
 	);
+	if (!response.ok) {
+		throw new Error("Failed to load cuisines");
+	}
 	return await response.json();
 };
 
@@ -33,12 +36,18 @@ export const getRecipes = async (limit = 9, skip = 0) => {
 			},
 		},
 	);
+	if (!response.ok) {
+		throw new Error("Failed to load recipes");
+	}
 	return await response.json();
 };
 export const getRecipeById = async (id) => {
 	const response = await fetch(`${process.env.RECIPE_API_URL}recipes/${id}`);
 	if (response.status === 404) {
 		return false;
+	}
+	if (!response.ok) {
+		throw new Error("Failed to load recipe");
 	}
 	return await response.json();
 };
@@ -52,6 +61,9 @@ export const getRecipeByTag = async (tag) => {
 			},
 		},
 	);
+	if (!response.ok) {
+		throw new Error("Failed to load recipes for tag");
+	}
 	const data = await response.json();
 	if (data.recipes.length === 0) {
 		return false;
@@ -65,6 +77,10 @@ export const getAllRecipes = async () => {
 			revalidate: 3600,
 		},
 	});
+	if (!response.ok) {
+		throw new Error("Failed to load recipes");
+	}
+
 	return await response.json();
 };
 
@@ -77,6 +93,9 @@ export const getRecipeByMealType = async (type) => {
 			},
 		},
 	);
+	if (!response.ok) {
+		throw new Error("Failed to load recipes for meal type");
+	}
 	const data = await response.json();
 	if (data.recipes.length === 0) {
 		return false;
